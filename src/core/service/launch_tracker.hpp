@@ -20,7 +20,7 @@ constexpr int kLookMs = 100;
 
 // A patch that cannot be written yet (the game is still loading) is tried
 // again, waiting twice as long each time up to a limit: about a minute in all.
-// Every attempt stops the game and may scan all of its code.
+// Every attempt may scan all of the game's code.
 constexpr int kAttempts = 10;
 constexpr int kRetryMs = 1500; // the first wait
 constexpr int kRetryMaxMs = 8000;

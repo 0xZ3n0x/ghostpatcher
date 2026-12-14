@@ -43,7 +43,7 @@ Endpoint endpointFor(const Request& request);
 
 // The running game is null when none runs.
 std::string statusJson(std::string_view payloadVersion, const Settings& settings, size_t patchFiles,
-                       const RunningGame* game, bool patched);
+                       const RunningGame* game, bool patched, size_t fallbackWrites);
 
 // A row of /api/titles.
 struct TitleRow

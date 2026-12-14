@@ -15,5 +15,6 @@ Open work, and what has not been tried on a console.
   which then waits for the patcher's answer while the new process is patched
   (from reading its code; not compared on a console). ghostpatcher does not do
   this, as it does not patch system processes.
-- **Not tried on a console** — rest mode while the payload runs, games on an
-  extra drive and disc games.
+- **Not tried on a console** — the direct-map write (the running game is
+  patched without being stopped; ptrace stays as the fallback), rest mode
+  while the payload runs, games on an extra drive and disc games.

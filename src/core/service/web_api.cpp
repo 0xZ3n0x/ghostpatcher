@@ -53,7 +53,7 @@ static const char* boolJson(bool b)
 }
 
 std::string statusJson(std::string_view payloadVersion, const Settings& settings, size_t patchFiles,
-                       const RunningGame* running, bool patched)
+                       const RunningGame* running, bool patched, size_t fallbackWrites)
 {
     std::string game = "null";
     if (running)
@@ -65,7 +65,7 @@ std::string statusJson(std::string_view payloadVersion, const Settings& settings
     }
     return "{\"version\":" + jsonString(payloadVersion) + ",\"auto\":" + boolJson(settings.autoEnabled) +
            ",\"delay\":" + std::to_string(settings.delayMs) + ",\"patchFiles\":" + std::to_string(patchFiles) +
-           ",\"game\":" + game + "}";
+           ",\"ptraceWrites\":" + std::to_string(fallbackWrites) + ",\"game\":" + game + "}";
 }
 
 std::string titlesJson(std::vector<TitleRow> rows)
@@ -232,8 +232,8 @@ Response WebApi::status()
 {
     auto game = m_service.findRunningGame();
     bool patched = game && game->pid == m_tracker.lastPatched();
-    return json(
-        statusJson(m_site.payloadVersion, m_config.load(), m_index.fileCount(), game ? &*game : nullptr, patched));
+    return json(statusJson(m_site.payloadVersion, m_config.load(), m_index.fileCount(), game ? &*game : nullptr,
+                           patched, m_service.fallbackWrites()));
 }
 
 Response WebApi::titles()

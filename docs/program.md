@@ -53,10 +53,17 @@ configurable delay (`patch_delay`), and a notification shows how many were
 applied. The delay is a kqueue timer, so a game that exits meanwhile is
 noticed and no longer patched.
 
-- The game is stopped with ptrace for each attempt; its memory is read with
-  `mdbg_copyout` (the code of PS5 games is mapped execute-only), ptrace as the
-  fallback, and written with ptrace. Every write is read back: a write can
-  report success on a range that is not mapped.
+- The game is not stopped. Its memory is read with `mdbg_copyout` (the code of
+  PS5 games is mapped execute-only) and written through the kernel's direct
+  map: the game's page tables are walked (CR3) and `kernel_copyin` writes the
+  physical page, which ignores the page protections. A page that is not in the
+  page tables yet is faulted in with a read and the direct map is tried again;
+  only when that still fails is the game stopped briefly and the write done
+  with ptrace, which also faults the page in. Every write is read back: a
+  write can report success on a range that is not mapped. The game runs while
+  it is written; a line is a few bytes and the lines of a patch are written in
+  file order, the cave before the jump into it. The writes that needed ptrace
+  are counted and shown on the web page (`ptraceWrites` in `/api/status`).
 - Lines that could not be written yet (a pattern not there yet, say, because
   the game is still loading) are tried again after 1.5 seconds, then after 3,
   6 and from then on every 8: 10 attempts in all, about a minute plus the time
@@ -102,7 +109,7 @@ The page asks for `/api/status` every 3 seconds.
 | Endpoint | Purpose |
 |---|---|
 | `GET /` | the page (embedded from `web/index.html`) |
-| `GET /api/status` | version, settings, number of patch files, running game (`null` when none) |
+| `GET /api/status` | version, settings, number of patch files, running game (`null` when none), `ptraceWrites` (writes that needed the ptrace fallback) |
 | `GET /api/titles` | the installed games, then the titles that only have a patch file: `id`, `name`, `version`, `installed`, `patches` (number of entries, for installed games) |
 | `GET /api/icon?title=<ID>` | an installed title's icon (PNG) |
 | `GET /api/patches?title=<ID>` | a title's patch entries (without `title`, the running game's): `titleId`, `version`, `running`, and per entry `key`, `file`, `name`, `note`, `author`, `appVer`, `appElf`, `lines` (their number), `enabled`, `status` (`applies`, `on`, `off`, `version`, `elf`) |

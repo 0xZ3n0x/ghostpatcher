@@ -11,8 +11,9 @@ extern "C"
 {
 #endif
 
-// ptrace calls used to patch a game: stop it, read and write its memory,
-// and let it run again. All return a negative value on failure.
+// ptrace calls used to patch a game as the fallback: the direct map is tried
+// first, and a process written with ptrace has to be stopped. All return a
+// negative value on failure.
 
 // Attaches to pid and waits until it has stopped.
 int ptAttach(pid_t pid);

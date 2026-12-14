@@ -102,22 +102,15 @@ struct FakeGame
     {
         return {[this] { return game; },
                 [this](pid_t, const std::function<void(const Memory&)>& work) {
-                    if (refuseStop)
-                    {
-                        return false;
-                    }
-                    stops++;
+                    accesses++;
                     work(memory.memory());
-                    resumes++;
-                    return true;
-                }};
+                },
+                [] { return size_t{0}; }}; // the fake has no ptrace fallback
     }
 
     FakeMemory& memory;
     std::optional<RunningGame> game;
-    bool refuseStop = false;
-    int stops = 0;
-    int resumes = 0;
+    int accesses = 0;
 };
 
 // A param.sfo holding these text parameters.

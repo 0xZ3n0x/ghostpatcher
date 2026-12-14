@@ -32,10 +32,10 @@ TEST(WebApi, Endpoints)
 TEST(WebApi, StatusJson)
 {
     Settings s{false, 250};
-    EXPECT_EQ(statusJson("v1", s, 3, nullptr, false),
-              "{\"version\":\"v1\",\"auto\":false,\"delay\":250,\"patchFiles\":3,\"game\":null}");
+    EXPECT_EQ(statusJson("v1", s, 3, nullptr, false, 2),
+              "{\"version\":\"v1\",\"auto\":false,\"delay\":250,\"patchFiles\":3,\"ptraceWrites\":2,\"game\":null}");
     RunningGame g{42, 0x400000, 0x1000, "CUSA00001", "eboot.bin", "01.02"};
-    std::string json = statusJson("v1", s, 3, &g, true);
+    std::string json = statusJson("v1", s, 3, &g, true, 0);
     EXPECT_NE(json.find("\"game\":{\"titleId\":\"CUSA00001\",\"version\":\"01.02\",\"elf\":\"eboot.bin\",\"pid\":42,"
                         "\"patched\":true}"),
               std::string::npos);

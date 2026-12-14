@@ -78,30 +78,30 @@ TEST(PatchService, PatchService)
     PatchService service{s.fake.access(), index, enabled};
     WrittenLines written;
 
-    // No game: nothing to patch, and nothing is stopped.
+    // No game: nothing to patch, and the memory is not touched.
     EXPECT_FALSE(service.patchNow());
     EXPECT_FALSE(service.patch(42, written));
-    EXPECT_EQ(s.fake.stops, 0);
+    EXPECT_EQ(s.fake.accesses, 0);
+    EXPECT_EQ(service.fallbackWrites(), 0); // the fake has no fallback
 
-    // A game, but the patch is off: stopped, nothing written, running again.
+    // A game, but the patch is off: the memory is handed over, nothing written.
     s.fake.game = game(42);
     auto result = service.patch(42, written);
     EXPECT_TRUE(result && result->applied == 0 && result->complete);
-    EXPECT_TRUE(s.fake.stops == 1 && s.fake.resumes == 1);
+    EXPECT_EQ(s.fake.accesses, 1);
     EXPECT_EQ(s.memory.at(kBase + 0x10, 1), Bytes{0x00});
 
-    // Turned on: written, and the game runs again.
+    // Turned on: written while the game runs.
     EXPECT_TRUE(enabled.set(onlyKey(index), true, "nop"));
     result = service.patch(42, written);
     EXPECT_TRUE(result && result->applied == 1 && result->complete);
     EXPECT_EQ(s.memory.at(kBase + 0x10, 1), Bytes{0x90});
-    EXPECT_EQ(s.fake.resumes, s.fake.stops);
 
     // The game asked for is not the one that runs.
     EXPECT_FALSE(service.patch(43, written));
 
-    // The game cannot be stopped: something is left to try again.
-    s.fake.refuseStop = true;
+    // A write the game's memory refuses: something is left to try again.
+    s.memory.refuseAt = kBase + 0x10;
     WrittenLines fresh;
     result = service.patch(42, fresh);
     EXPECT_TRUE(result && !result->complete);

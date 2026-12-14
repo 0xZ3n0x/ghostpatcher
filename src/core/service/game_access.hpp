@@ -26,8 +26,8 @@ struct RunningGame
 // PS4 and PS5 use 16 KiB pages.
 constexpr size_t kPageSize = 0x4000;
 
-// The memory of a stopped game: ptrace and mdbg on the console
-// (ps5/game_memory.cpp), a byte array in the tests.
+// The memory of the running game: mdbg and the kernel's direct map on the
+// console (ps5/game_memory.cpp), a byte array in the tests.
 struct Memory
 {
     // Reads len bytes at addr; false when they cannot be read.
@@ -42,9 +42,12 @@ struct GameAccess
 {
     // The game the system runs, if any.
     std::function<std::optional<RunningGame>()> findRunningGame;
-    // Stops pid, hands its memory to work and lets it run again; false when
-    // it cannot be stopped.
-    std::function<bool(pid_t pid, const std::function<void(const Memory&)>& work)> withStoppedGame;
+    // Hands work the running game's memory; the game is not stopped, and the
+    // memory calls fail per call instead of the access as a whole.
+    std::function<void(pid_t pid, const std::function<void(const Memory&)>& work)> withGame;
+    // How many writes needed the ptrace fallback (each stopped the game
+    // briefly); shown on the web page. The tests report 0.
+    std::function<size_t()> fallbackWrites;
 };
 
 } // namespace patcher

@@ -152,7 +152,7 @@ int main(void)
     index.refresh(); // read everything now, not at the first game start
     ConfigFile config{kConfigPath};
     EnabledList enabled{kEnabledPath};
-    PatchService service{GameAccess{findRunningGame, withStoppedGame}, index, enabled};
+    PatchService service{GameAccess{findRunningGame, withRunningGame, ptraceWriteCount}, index, enabled};
 
     installShortcut();
     LaunchTracker tracker;

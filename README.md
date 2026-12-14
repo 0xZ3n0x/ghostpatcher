@@ -47,7 +47,7 @@ execute-only code with the console's debugger call.
 | **System processes** | Modified; byte patterns per firmware | Untouched; no firmware dependency |
 | **Scope** | Games, libraries (PRX), system patches, 120 Hz | The game's main executable only |
 | **Code in the game** | Hooks and shellcode run inside it | None; only the patch file's bytes |
-| **Writing** | `mdbg_copyin`, then kernel writes to physical memory | ptrace, every write read back, retried for about a minute |
+| **Writing** | `mdbg_copyin`, then kernel writes to physical memory | kernel writes to physical memory, the game running; ptrace as the fallback; every write read back, retried for about a minute |
 | **Structure** | Several payloads talking over TCP and signals | One payload, tested on a PC |
 | **Trade-off** | Earlier and wider, but more invasive | Minimal and safer, but no early or library patches |
 
@@ -218,7 +218,8 @@ that source here.
 - [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk) — SDK for building PS5 payloads (GPLv3+)
 - [elf-arsenal](https://git.etawen.dev/soniciso/elf-arsenal) — the patch engine ghostpatcher's is based on (GPLv3+)
 - [PS-Game-Patch](https://github.com/illusionyy/PS-Game-Patch) — patch XML format
-- [ps-patch-system](https://github.com/illusionyy/ps-patch-system) — the patcher some of ghostpatcher's ideas come from (Apache-2.0)
+- [ps-patch-system](https://github.com/illusionyy/ps-patch-system) — the patcher some of ghostpatcher's ideas come
+  from, and the write-without-stopping method (its direct-map path on firmwares newer than 8.20; Apache-2.0)
 - [yxml](https://code.blicky.net/yorhel/yxml) — XML parser (MIT, `third_party/yxml`)
 - [jsmn](https://github.com/zserge/jsmn) — JSON tokenizer (MIT, `third_party/jsmn`)
 - [GoogleTest](https://github.com/google/googletest) — the tests (BSD-3-Clause, `third_party/googletest`)

@@ -38,6 +38,10 @@ class PatchService
     // Patches the running game once, every line: nullopt when none runs.
     std::optional<ApplyResult> patchNow();
 
+    // How many writes needed the ptrace fallback so far (ps5 counts them;
+    // the web page shows the number).
+    size_t fallbackWrites();
+
   private:
     ApplyResult apply(const RunningGame& game, WrittenLines& written); // m_mutex held
 

@@ -50,17 +50,18 @@ ApplyResult PatchService::apply(const RunningGame& game, WrittenLines& written)
     }
     ApplyResult result;
     auto enabled = m_enabled.load();
-    if (!m_access.withStoppedGame(game.pid, [&](const Memory& memory) {
-            result = PatchWriter{memory, game}.apply(entries, enabled, written);
-        }))
-    {
-        LOG("GHOSTPATCHER", "patch_service", "cannot attach to pid=%d", game.pid);
-        result.complete = false;
-        return result;
-    }
+    // The game is not stopped; a memory call that fails fails the lines it
+    // belongs to, which the result reports.
+    m_access.withGame(
+        game.pid, [&](const Memory& memory) { result = PatchWriter{memory, game}.apply(entries, enabled, written); });
     LOG("GHOSTPATCHER", "patch_service", "done pid=%d entries=%d%s", game.pid, result.applied,
         result.complete ? "" : ", some left");
     return result;
+}
+
+size_t PatchService::fallbackWrites()
+{
+    return m_access.fallbackWrites();
 }
 
 } // namespace patcher
